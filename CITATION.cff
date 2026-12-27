@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use PDKtrim, please cite it as below."
+title: "PDKtrim: PDK model libraries trimmed to the devices an ngspice netlist uses"
+abstract: >-
+  PDKtrim makes ngspice simulations launched from xschem start faster by giving ngspice a copy of the PDK model
+  library that holds only what the netlist uses. Results do not change: printed values match in every digit, .raw
+  files byte for byte, and a Monte Carlo run with the same seed gives the same samples. Tested with SKY130,
+  GF180MCU and IHP SG13G2.
+type: software
+authors:
+  - family-names: "Palma León"
+    given-names: "Orlando Arturo"
+    affiliation: "Universidad de Sonora"
+version: "1.0.1"
+date-released: "2026-12-27"
+license: MIT
+repository-code: "https://github.com/Orlando-Palma/PDKtrim"
+keywords:
+  - xschem
+  - ngspice
+  - PDK
+  - SKY130
+  - GF180MCU
+  - IHP SG13G2
+  - Monte Carlo
+  - open-source silicon
