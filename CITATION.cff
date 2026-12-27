@@ -10,6 +10,7 @@ type: software
 authors:
   - family-names: "Palma León"
     given-names: "Orlando Arturo"
+    orcid: "https://orcid.org/0009-0009-7081-2710"
 version: "1.0.1"
 date-released: "2026-12-27"
 license: MIT
