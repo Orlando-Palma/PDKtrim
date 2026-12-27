@@ -1,0 +1,154 @@
+PDKTRIM 1.0.1 - USER MANUAL
+
+What it does
+  PDK model libraries contain hundreds of devices and, in SKY130, dozens of corners. ngspice
+  reads them in full at every start and at every reset of a Monte Carlo loop. PDKtrim writes
+  a library with only what your netlist uses, and the chosen tools simulate with it.
+
+  It keeps:
+    1. the subcircuits and .model cards the netlist uses, with everything they need;
+    2. the .param lines that draw random numbers (agauss, gauss, aunif, unif, limit);
+    3. the .param lines that use the previous ones directly.
+  That is why the nominal point is identical and a Monte Carlo run with the same seed gives
+  the same samples. Without points 2 and 3 the random sequence of ngspice would change.
+
+  It never modifies your netlist or the PDK: it simulates a copy next to the netlist.
+
+INSTALL
+  Requires Linux (or WSL), xschem, ngspice 41 or later and Python 3.8 or later. Nothing else.
+  Go to the folder you open xschem from (the one with your project's xschemrc) and run:
+      python3 install_pdktrim.py
+  If that folder has no xschemrc, the installer looks for one and asks you to choose; or give it:
+      python3 install_pdktrim.py --xschemrc PATH/xschemrc
+  It copies the program to ~/.local/share/pdktrim and adds a marked block at the end of the
+  xschemrc (after saving a copy, xschemrc.before_pdktrim). Close and reopen xschem: the PDKtrim
+  menu appears next to Simulation. Reinstalling keeps your settings.
+
+PDKTRIM MENU
+
+Use in the normal design flow:
+  1. Trim PDK for this schematic (optional): you see what is kept, and the cache is filled.
+  2. Substitute full PDK with trimmed in: tick the tools that must use the trimmed PDK
+     (xschem Simulate button, terminal command).
+  3. Simulate as usual, in its own environment. Each simulation trims again from the netlist
+     of that moment, from the cache and in tenths of a second: if you add a device after
+     trimming, nothing breaks.
+
+PDKtrim writes two files next to your netlist (in xschem's simulation folder):
+  <cell>.pdktrim.spice         your netlist, unchanged, but loading the trimmed models
+  <cell>.pdktrim.<library>     the trimmed models: only the devices you use
+
+Trim PDK for this schematic
+  Writes the schematic's netlist, trims it and opens a window with: which library and
+  section the models came from, which subcircuits and .model cards were kept, the size
+  before and after, the files written and the full trimmed netlist. It does not simulate.
+  PDKtrim writes the netlist without the electrical rules check (ERC); the Netlist button does it.
+
+Open trimmed model file
+  Opens the full <cell>.pdktrim.<library> file, in case you want to read the models.
+
+Cache
+  It stores nothing from your schematic: it stores the PDK library already read, per corner
+  (~/.cache/pdktrim), so trimming takes tenths of a second instead of the time ngspice needs
+  to read the whole PDK. It is invalidated automatically if the PDK, .spiceinit or ngspice change.
+  Show cache contents: lists the stored libraries and corners and whether they are still valid.
+  Clear cache: empties it; the next simulation fills it again.
+
+Estimate savings for 1000 simulations
+  Runs your simulation 4 times, alternating: full, trimmed, full, trimmed. Each simulation is
+  a new ngspice process that loads the PDK again, so the cost per simulation is taken from
+  the second run. The first run takes a little longer because the files are not yet in
+  memory; that difference is added only once, like the trim itself.
+  Estimate = 1000 x cost per simulation + extra of the first run (+ trim).
+  It is an approximation: it does not run the 1000 simulations. It also reports:
+    - whether all printed values and data files (.raw, wrdata) match;
+    - for Monte Carlo: how many samples and how many distinct ones, and the saving if you
+      count 1000 samples instead of 1000 simulations.
+  To be a useful reference, use it with a mismatch Monte Carlo simulation with a fixed seed
+  (see MONTE CARLO). It takes about 4 times as long as your simulation.
+
+Substitute full PDK with trimmed in
+  xschem Simulate button: while ticked, Simulate always uses the trimmed models, with the
+    simulator configured in xschem (Simulation > Configure simulators and tools). The default
+    one opens a terminal (xterm) and runs ngspice there; if xterm is not installed, nothing
+    runs. Then choose "Ngspice batch" in that same dialog: the printed values go to
+    <cell>.out in the simulation folder, and xschem 3.4 shows a window when each simulation
+    ends ("Completed"; close it with Dismiss).
+    The menu label changes to "PDKtrim (on)". The setting is kept between sessions.
+  pdktrim-ngspice command in the terminal: installs ~/.local/bin/pdktrim-ngspice, which takes
+    the same arguments as ngspice. Useful for scripts and sweeps from Python. ngspice is unchanged.
+  What is substituted and what is not: details of what PDKtrim touches and what it never touches.
+
+ngspice
+  Chooses the ngspice that PDKtrim and the substitution use. "The one xschem uses" is the one
+  in your PATH.
+
+Check installation
+  PDKtrim, ngspice and Python versions, .spiceinit, state of the substitution.
+
+DEMOS
+  pdktrim_demo_sky130.sch, pdktrim_demo_gf180.sch and pdktrim_demo_ihp.sch: the same OTA as a
+  follower with a 100-sample mismatch Monte Carlo, an ac and a tran analysis. Open each one
+  from that PDK's xschem environment, as any schematic of the PDK:
+    SKY130: the models come from $SKYWATER_MODELS, set by the SKY130 xschemrc.
+    GF180:  the models come from $180MCU_MODELS, set by the GF180 xschemrc.
+    IHP:    the models are found through IHP's .spiceinit (sourcepath), which also loads the
+            OSDI files; it must be in the simulation folder or in your home folder.
+  After simulating, Ctrl+click on a green arrow to load the transient or the ac results into
+  the graphs; xschem 3.4 holds one result file at a time.
+
+POST-LAYOUT
+  A testbench that includes the extracted netlist (with .include or a symbol that includes it)
+  is trimmed the same way: PDKtrim reads the included files to know which devices they use. If
+  the extracted file loads its own library with .lib, PDKtrim does not trim, to avoid
+  duplicate models.
+
+WHEN IT DOES NOT TRIM
+  It simulates the netlist as is and says so in the console when:
+    - the netlist has no .lib <file> <section> lines;
+    - an included file loads its own .lib;
+    - the definition of some device is missing;
+    - the netlist already uses a trimmed library;
+    - any error happens while trimming (encrypted models, ngspice older than 41...).
+
+MONTE CARLO
+  Set the seed once inside .control, before the loop:
+      setseed 7
+      reset
+  With ".option seed=7" every reset sets the seed again and repeats the same sample.
+
+WHEN IT PAYS OFF (measured on the author's PC, ngspice-47)
+  5-transistor OTA, SKY130 binned, from xschem, MC 100 + ac + tran:  6.8 s -> 0.8 s
+  SKY130 combined, one .op:                     2.8 s -> 0.02 s; the trim pays off in 1 run
+  Own designs, SKY130 binned, one run:          4.1 s -> 0.03 s (ota_pvt); 3.9 s -> 0.04 s (post-layout)
+  Long post-layout transient:                   229 s -> 210 s (the PDK load weighs little)
+  GF180 and IHP, one section:                   no noticeable difference
+  With ngspice-48 (in development), SKY130 combined and IHP load fast and the gain is reduced
+  to sweeps of many processes; GF180 loads more slowly and there PDKtrim does help.
+  SKY130 binned keeps a large gain with ngspice-48: one run of the OTA (op + ac) went from
+  1.5 s to 0.03 s (8.8 s to 0.03 s with ngspice-47), measured on a test machine on 27 Dec 2026.
+  Where there is no gain, PDKtrim costs a few hundredths of a second per simulation.
+
+LIMITATIONS
+  - Requires ngspice 41 or later (it uses .libsave) and Python 3.8 or later.
+  - Does not work with encrypted models (for example HSPICE .prot).
+  - ngspice only; Xyce and other simulators are not touched.
+  - Verify the final results of a design with the full library.
+
+TESTS
+  PDKtrim ships with a test suite that compares full against trimmed library (printed values
+  in every digit and .raw files byte by byte) on a synthetic PDK, on SKY130, GF180 and IHP,
+  and on the netlists you give it. It writes pdktrim_tests/ in the current folder.
+      python3 ~/.local/share/pdktrim/test_pdktrim.py --detect
+      python3 ~/.local/share/pdktrim/test_pdktrim.py
+      python3 ~/.local/share/pdktrim/test_pdktrim.py --netlist PATH/cell.spice
+  It finds the PDKs under $PDK_ROOT, ~/.volare and ~/.ciel (also when installed as links); give
+  others with --sky130, --gf180, --ihp, --osdi or --root. Add --with-binned to include the
+  SKY130 library that xschem uses (slower).
+  States: PASS; FAIL (a PDKtrim error, please report it); INVALID (the full library does not
+  simulate with that ngspice, so there is nothing to compare); SKIPPED (something is missing,
+  for example the IHP OSDI files).
+
+UNINSTALL
+  python3 install_pdktrim.py --remove --xschemrc PATH
+  Removes the block from that xschemrc, the program, the cache and the pdktrim-ngspice command.

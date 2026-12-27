@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+pdktrim_tests/
+benchmark_results/
