@@ -10,7 +10,6 @@ type: software
 authors:
   - family-names: "Palma León"
     given-names: "Orlando Arturo"
-    affiliation: "Universidad de Sonora"
 version: "1.0.1"
 date-released: "2026-12-27"
 license: MIT
