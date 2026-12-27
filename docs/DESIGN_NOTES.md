@@ -132,7 +132,7 @@ Unexplained variation: the full load of the author's SKY130 with 47 measured 2.9
 - **ngspice-42 cannot load the IHP OSDI files**, even with the full library.
 - **ngspice pre-master-48 after 23 Dec 2026 truncates `print` output to 7 characters** (`-7.16214e-05` prints as
   `-7.1621`): commit `5314f23` calls `snprintf(buf, sizeof(buf), ...)` with `buf` a pointer. Found on 27 Dec 2026 at
-  commit `3dd4f74` and reported upstream. PDKtrim still sees full and trimmed runs as identical (both are cut the same
+  commit `3dd4f74`. PDKtrim still sees full and trimmed runs as identical (both are cut the same
   way), but the printed values are wrong; use ngspice-47 or a build before `5314f23` until it is fixed.
 
 ## 7. xschem integration
