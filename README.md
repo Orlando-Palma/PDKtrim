@@ -161,4 +161,8 @@ python3 src/test_pdktrim.py --synthetic-only --pdktrim src/pdktrim.py
 
 `src/` uses only the Python standard library and must stay compatible with Python 3.8.
 
+## License
+
+MIT. See `LICENSE`.
+
 Author: Orlando Arturo Palma León.

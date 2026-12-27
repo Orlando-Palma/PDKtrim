@@ -120,7 +120,7 @@ MONTE CARLO
 WHEN IT PAYS OFF (measured on the author's PC, ngspice-47)
   5-transistor OTA, SKY130 binned, from xschem, MC 100 + ac + tran:  6.8 s -> 0.8 s
   SKY130 combined, one .op:                     2.8 s -> 0.02 s; the trim pays off in 1 run
-  Own designs, SKY130 binned, one run:          4.1 s -> 0.03 s (ota_pvt); 3.9 s -> 0.04 s (post-layout)
+  Own designs, SKY130 binned, one run:          4.1 s -> 0.03 s (an OTA); 3.9 s -> 0.04 s (post-layout)
   Long post-layout transient:                   229 s -> 210 s (the PDK load weighs little)
   GF180 and IHP, one section:                   no noticeable difference
   With ngspice-48 (in development), SKY130 combined and IHP load fast and the gain is reduced

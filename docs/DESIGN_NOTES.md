@@ -178,8 +178,9 @@ same data files byte for byte, except the date. For Monte Carlo the samples must
   (HBT, MIM, diode, MC; MOS and `rppd` through OSDI).
 - **Author's PC, version 1.0.1 (27 Dec 2026):** 97 PASS, 0 FAIL, 1 INVALID with ngspice 42 and 47, three SKY130
   combined, SKY130 binned, GF180 and IHP with OSDI. The INVALID is IHP MOS with ngspice-42 (section 6).
-- **Author's own designs (22 Dec 2026, ngspice-47):** five netlists identical, two post-layout. `ota_pvt`
-  4.14 → 0.03 s; post-layout `tb_pex_fir8` 229 → 210 s (a long transient with parasitics: the load weighs little).
+- **Author's own designs (22 Dec 2026, ngspice-47):** five netlists identical, two post-layout. An OTA
+  testbench went from 4.14 s to 0.03 s; a post-layout testbench with a long transient went from 229 s to 210 s
+  (with parasitics the load weighs little).
 - **Clean install on the test machine (27 Dec 2026):** empty HOME, PDKs under `$PDK_ROOT` with the standard
   layout, three projects installed following only the manual. Trim, substitution, simulation and the demo graphs
   worked in SKY130 and GF180; IHP trims (its library is found through `sourcepath`) but could not simulate there for
@@ -196,5 +197,3 @@ same data files byte for byte, except the date. For Monte Carlo the samples must
 - Possible improvement: keep only the bins a design uses (by L and W/nf). In the demo the trimmed binned file still
   holds 48 bins per FET subcircuit. Not done because the trimmed load already costs little and a sweep that changes
   geometry could fall into a removed bin.
-- Three search paths in the code point to `/home/claude/mtpdk`, the author's PDK and ngspice folder. They are
-  skipped on other machines.
