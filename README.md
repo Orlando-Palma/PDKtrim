@@ -1,5 +1,7 @@
 # PDKtrim 1.0.1
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25701309.svg)](https://doi.org/10.5281/zenodo.25701309)
+
 PDKtrim makes ngspice simulations in xschem start faster by giving ngspice a copy of the PDK model library that
 holds only what the netlist uses. Results do not change: printed values match in every digit, `.raw` files match
 byte for byte, and a Monte Carlo run with the same seed gives the same samples.
@@ -160,6 +162,14 @@ python3 src/test_pdktrim.py --synthetic-only --pdktrim src/pdktrim.py
 ```
 
 `src/` uses only the Python standard library and must stay compatible with Python 3.8.
+
+## How to cite
+
+If PDKtrim helps your work, please cite the archived release:
+
+> Palma León, O. A. (2026). *PDKtrim: PDK model libraries trimmed to the devices an ngspice netlist uses* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25701309
+
+GitHub's "Cite this repository" button gives the same citation in BibTeX and APA from `CITATION.cff`.
 
 ## License
 
